@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OS Playground | New Mansoura University</title>
+<meta name="description" content="An interactive simulator for CPU scheduling, process states and the Producer-Consumer problem. Engineering project by Yousef Mohamed Elsayed, Hany Galal Abdelsalam and Mohammad Hassan Al Mowaffi.">
+<meta property="og:title" content="OS Playground"><meta property="og:description" content="Watch an operating system make decisions. Exhibition project, New Mansoura University."><meta property="og:image" content="hero.jpg">
+<style>
+:root{--red:#951a22;--navy:#1f4e79;--ink:#1c2230;--mute:#5a6275;--bg:#f6f7fa;--line:#dfe3ec}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header{background:var(--red);color:#fff;padding:28px 20px 34px}
+.w{max-width:860px;margin:0 auto;padding:0 18px}header .w{padding:0}
+.brand{display:flex;align-items:center;gap:14px;font-weight:600;opacity:.95}.brand img{width:54px;height:54px;background:#fff;border-radius:12px;padding:6px}
+h1{font-size:44px;line-height:1.05;margin:18px 0 6px;letter-spacing:-1px}.sub{font-size:19px;opacity:.92;max-width:640px;margin:0}
+section{padding:26px 0 4px}h2{font-size:25px;color:var(--navy);margin:0 0 10px}
+p{margin:0 0 12px}video{width:100%;border-radius:14px;background:#0f1420;display:block}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:14px 0}.shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+ul{padding-left:20px;margin:10px 0}li{margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+a.b{display:inline-block;padding:12px 18px;border-radius:10px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600}
+a.b.red{background:var(--red)}a.b.o{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.poster{max-width:360px;width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;margin:0}dt{color:var(--mute)}dd{margin:0}
+footer{margin:34px 0 0;padding:22px 18px;border-top:1px solid var(--line);color:var(--mute);text-align:center}
+@media(max-width:560px){h1{font-size:34px}dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style></head><body>
+<header><div class="w"><div class="brand"><img src="logo.png" alt="New Mansoura University logo"><span>New Mansoura University</span></div>
+<h1>OS Playground</h1>
+<p class="sub">An interactive simulator that lets you watch an operating system make decisions: who gets the CPU, how a process changes state, and how two programs share a buffer.</p></div></header>
+<main class="w">
+<section><h2>Watch how it works</h2>
+<p>A step-by-step walkthrough of the whole program, narrated in Egyptian Arabic. The on-screen labels stay in English and the captions are in Arabic.</p>
+<video src="OS-Playground-Explainer-Video.mp4" controls playsinline preload="metadata" poster="hero.jpg"></video></section>
+<section><h2>Try the app</h2>
+<p>The app is a single page that runs in your browser. No installation, no account, and it works offline once opened.</p>
+<div class="btns"><a class="b red" href="app.html">Open the app</a></div></section>
+<section><h2>What is inside</h2>
+<div class="shots">
+<img src="app-sched.jpg" alt="CPU scheduling: Gantt chart and results table" loading="lazy">
+<img src="app-compare.jpg" alt="Comparison table of six scheduling algorithms" loading="lazy">
+<img src="app-life.jpg" alt="Process lifecycle: state diagram, PCB panel and event log" loading="lazy">
+<img src="app-pc.jpg" alt="Producer-Consumer with a bounded buffer" loading="lazy">
+<img src="app-race.jpg" alt="Race condition warning in unsafe mode" loading="lazy"></div>
+<ul><li><b>CPU Scheduling:</b> FCFS, SJF, SRTF, Priority and Round Robin, with an animated Gantt chart and a side-by-side comparison.</li>
+<li><b>Process Lifecycle:</b> five states, the PCB of the running process, an event log and a context-switch counter.</li>
+<li><b>Producer-Consumer:</b> a bounded buffer that blocks when full or empty, plus an unsafe mode that shows a race condition.</li></ul></section>
+<section><h2>Documents</h2>
+<div class="card"><b>Technical report</b><br>Design, algorithms, results. PDF, 8 pages.<div class="btns"><a class="b o" href="OS-Playground-Technical-Report.pdf">Open PDF</a></div></div>
+<div class="card"><b>Presentation slides</b><br>The 12 exhibition slides.<div class="btns"><a class="b o" href="OS-Playground-Slides.pdf">Open PDF</a></div></div>
+<div class="card"><b>Exhibition banner</b><br>Print-ready poster.<div class="btns"><a class="b o" href="OS-Playground-Banner.pdf">Open PDF</a></div></div></section>
+<section><h2>Download everything</h2>
+<p>One zip with the app, README, report, slides and banner.</p>
+<div class="btns"><a class="b" href="OS-Playground-all-files.zip">Download all files (zip)</a></div></section>
+<section><h2>Source code</h2>
+<p>The project is on GitHub with its README, the app file, the report and the slides.</p>
+<div class="btns"><a class="b" href="https://github.com/yousef220/os-playground">Open the GitHub repository</a></div></section>
+<section><h2>The poster</h2><img class="poster" src="banner.jpg" alt="The OS Playground exhibition banner with the team names and a QR code"></section>
+<section><h2>The team</h2><div class="card"><dl>
+<dt>Team</dt><dd>Yousef Mohamed Elsayed<br>Hany Galal Abdelsalam<br>Mohammad Hassan Al Mowaffi</dd>
+<dt>Supervisor</dt><dd>Dr. Rasha Qorban</dd>
+<dt>University</dt><dd>New Mansoura University</dd></dl></div></section>
+</main>
+<footer>OS Playground runs fully offline from a single file.</footer>
+</body></html>
