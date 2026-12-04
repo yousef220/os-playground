@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OS Playground</title>
+<style>
+:root{--bg:#0f1420;--card:#18202f;--line:#2a3550;--tx:#e6ebf5;--mut:#8b97b3;--ac:#4cc3ff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,Tahoma,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}header span{color:var(--mut);font-size:13px}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button,.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on,.btn.pri{background:var(--ac);color:#04121c;border-color:var(--ac);font-weight:600}
+.btn:hover,nav button:hover{filter:brightness(1.15)}
+main{padding:20px 24px;max-width:1200px;margin:auto}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:16px}.hint{color:var(--mut);font-size:13px;line-height:1.6}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--mut);font-weight:500}
+input,select{background:#0c111b;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:14px}
+td input{width:64px;text-align:center}
+.gantt{display:flex;min-height:54px;align-items:stretch;overflow-x:auto;padding-bottom:22px}
+.gb{min-width:28px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#04121c;position:relative;border-right:1px solid #0006;animation:pop .25s}
+.gb.idle{background:repeating-linear-gradient(45deg,#2a3550,#2a3550 6px,#222c44 6px,#222c44 12px);color:var(--mut);font-weight:400}
+.gb i{position:absolute;bottom:-18px;left:-4px;font-style:normal;font-size:11px;color:var(--mut)}
+.gb i.end{left:auto;right:-4px}
+@keyframes pop{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+.queue{display:flex;gap:6px;min-height:34px;align-items:center}
+.chip{padding:5px 11px;border-radius:16px;color:#04121c;font-weight:700;font-size:13px}
+.stat{display:inline-block;margin-right:22px}.stat b{font-size:20px;color:var(--ac)}
+.best{color:var(--ok);font-weight:700}
+.states{position:relative;height:300px;border:1px dashed var(--line);border-radius:10px;margin:10px 0}
+.st{position:absolute;width:150px;height:84px;border-radius:12px;border:2px solid var(--line);background:#101828;padding:6px;text-align:center;font-size:13px}
+.st.act{border-color:var(--ac);box-shadow:0 0 14px #4cc3ff55}.st b{display:block;margin-bottom:4px}
+.st .in{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.pcb{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#0c111b;border:1px solid var(--line);border-radius:8px;padding:8px;min-width:200px}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;max-height:190px;overflow:auto;background:#0c111b;border-radius:8px;padding:8px;line-height:1.7}
+.buf{display:flex;gap:6px;margin:10px 0 24px}
+.slot{width:62px;height:62px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative;transition:.25s}
+.slot.full{background:var(--ac);color:#04121c;border-color:var(--ac)}
+.slot em{position:absolute;bottom:-20px;font-style:normal;font-size:11px;color:var(--mut)}
+.slot .p{color:var(--ok)}.slot .c{color:var(--warn)}
+.agent{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:200px}
+.agent.run{border-color:var(--ok)}.agent.blk{border-color:var(--bad)}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:#0c111b}
+</style></head><body>
+<header><h1>OS Playground</h1><span>CPU Scheduling + Process Lifecycle + Producer-Consumer · محاكي تفاعلي لمفاهيم نظم التشغيل</span>
+<nav><button class="on" data-t="sched">1 · CPU Scheduling</button><button data-t="life">2 · Process Lifecycle</button><button data-t="pc">3 · Producer-Consumer</button></nav></header>
+<main>
+
+<section id="sched" class="on">
+<div class="card"><h3>Processes (العمليات)</h3>
+<table id="ptab"><thead><tr><th>PID</th><th>Arrival</th><th>Burst</th><th>Priority (1=highest)</th><th></th></tr></thead><tbody></tbody></table>
+<div class="row" style="margin-top:10px"><button class="btn" id="addp">+ Add process</button><button class="btn" id="rndp">Random set</button><button class="btn" id="exa">Example</button><button class="btn" id="ex9">SJF example</button><button class="btn" id="ex10">RR example (q=4)</button></div></div>
+<div class="card"><div class="row">
+<label>Algorithm <select id="algo"><option value="fcfs">FCFS</option><option value="sjf">SJF (non-preemptive)</option><option value="srtf">SRTF (preemptive SJF)</option><option value="prio">Priority (non-preemptive)</option><option value="prioP">Priority (preemptive)</option><option value="rr">Round Robin</option></select></label>
+<label id="qlab">Quantum <input id="q" type="number" min="1" value="3" style="width:60px"></label>
+<button class="btn pri" id="run">▶ Animate</button><button class="btn" id="inst">Show full result</button>
+<label>Speed <input type="range" id="spd" min="1" max="10" value="6"></label></div>
+<p class="hint" id="adesc"></p></div>
+<div class="card"><h3>Gantt chart</h3><div class="gantt" id="gantt"></div>
+<div class="hint">Ready queue now: <span class="queue" id="rq" style="display:inline-flex"></span></div></div>
+<div class="card"><h3>Results</h3><div id="stats"></div><table id="rtab" style="margin-top:10px"><thead><tr><th>PID</th><th>Arrival</th><th>Burst</th><th>Finish</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h3>Compare all algorithms side by side (مقارنة)</h3><button class="btn pri" id="cmp">Compare</button>
+<table id="ctab" style="margin-top:10px"><thead><tr><th>Algorithm</th><th>Avg waiting</th><th>Avg turnaround</th><th>Avg response</th><th>CPU util.</th><th>Context switches</th></tr></thead><tbody></tbody></table>
+<p class="hint">Green = best (lowest) average waiting time. Notice SJF/SRTF minimize waiting but can starve long jobs; RR gives the best response time.</p></div>
+</section>
+
+<section id="life">
+<div class="card"><h3>Process state diagram</h3>
+<p class="hint">Press "Next step" to run the system one tick at a time. A process moves New → Ready → Running → Waiting (I/O) → Ready → … → Terminated. Every switch between two processes is a context switch: the OS saves the old PCB and loads the new one.</p>
+<div class="row"><button class="btn pri" id="ls-step">Next step</button><button class="btn" id="ls-auto">Auto play</button><button class="btn" id="ls-new">+ New process</button><button class="btn" id="ls-reset">Reset</button>
+<label>Time slice <input id="ls-q" type="number" min="1" value="3" style="width:60px"></label></div>
+<div class="states" id="states">
+<div class="st" id="s-new" style="left:10px;top:108px"><b>New</b><div class="in"></div></div>
+<div class="st" id="s-ready" style="left:260px;top:20px"><b>Ready queue</b><div class="in"></div></div>
+<div class="st" id="s-run" style="left:520px;top:108px"><b>Running (CPU)</b><div class="in"></div></div>
+<div class="st" id="s-wait" style="left:260px;top:200px"><b>Waiting (I/O)</b><div class="in"></div></div>
+<div class="st" id="s-term" style="left:780px;top:108px"><b>Terminated</b><div class="in"></div></div>
+</div>
+<p class="hint">Arrows: New→Ready (admitted) · Ready→Running (dispatch) · Running→Ready (time slice expired / interrupt) · Running→Waiting (I/O or event wait) · Waiting→Ready (I/O done) · Running→Terminated (exit).</p></div>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1;min-width:260px"><h3>PCB of running process</h3><div class="pcb" id="pcb">CPU idle</div>
+<p class="hint">PCB = Process Control Block: PID, state, program counter, registers, scheduling info, I/O info.</p></div>
+<div class="card" style="flex:2;min-width:300px"><h3>Event log</h3><div class="log" id="llog"></div><p class="hint">Context switches: <b id="lcs">0</b> · Clock: <b id="lclk">0</b></p></div></div>
+</section>
+
+<section id="pc">
+<div class="card"><h3>Producer-Consumer with a bounded buffer</h3>
+<p class="hint">The producer puts items into the shared buffer, the consumer takes them out. If the buffer is full the producer must wait; if it is empty the consumer must wait. The counter shows the number of items. Turn "Unsafe mode" on to see a race condition: both update the counter at the same moment and the value becomes wrong.</p>
+<div class="row"><label>Buffer size <input id="pc-n" type="number" min="2" max="10" value="6" style="width:60px"></label>
+<label>Producer speed <input id="pc-ps" type="range" min="1" max="10" value="6"></label>
+<label>Consumer speed <input id="pc-cs" type="range" min="1" max="10" value="3"></label>
+<label><input type="checkbox" id="pc-race"> Unsafe mode (race condition)</label></div>
+<div class="row" style="margin-top:10px"><button class="btn pri" id="pc-go">▶ Start</button><button class="btn" id="pc-step">Step</button><button class="btn" id="pc-reset">Reset</button></div></div>
+<div class="card"><div class="row" style="align-items:stretch"><div class="agent" id="pa"><b>Producer</b><br><span class="tag" id="pa-s">idle</span></div>
+<div style="flex:1;min-width:300px"><div class="buf" id="buf"></div>
+<div>counter (shared variable) = <b id="cnt">0</b> · real items in buffer = <b id="real">0</b> <span id="bad" class="tag" style="color:var(--bad);display:none">RACE CONDITION: counter ≠ real items!</span></div></div>
+<div class="agent" id="ca"><b>Consumer</b><br><span class="tag" id="ca-s">idle</span></div></div>
+<div class="log" id="plog" style="margin-top:14px"></div></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const COLORS=['#4cc3ff','#4ade80','#fbbf24','#f87171','#c084fc','#fb923c','#2dd4bf','#f472b6','#a3e635','#93c5fd'];
+const col=pid=>COLORS[(pid-1)%COLORS.length];
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('section').forEach(s=>s.classList.toggle('on',s.id==b.dataset.t))});
+
+/* ---------- CPU scheduling engine ---------- */
+let procs=[];
+const DESC={fcfs:'FCFS: the first process that arrives runs first until it finishes. Simple, but short jobs can wait behind a long one (convoy effect).',
+sjf:'SJF: among the ready processes, run the one with the shortest burst until it finishes. Minimal average waiting time, but needs to know burst times and can starve long jobs.',
+srtf:'SRTF: preemptive SJF. If a new process arrives with a shorter remaining time than the running one, the CPU switches to it.',
+prio:'Priority (non-preemptive): the ready process with the highest priority (smallest number) runs next until it finishes. Risk: starvation of low-priority processes (solution: aging).',
+prioP:'Priority (preemptive): a newly arrived process with higher priority takes the CPU immediately.',
+rr:'Round Robin: each process gets a fixed time quantum, then goes to the back of the ready queue. Fair and good response time; performance depends on quantum size.'};
+function drawP(){const tb=$('#ptab tbody');tb.innerHTML='';procs.forEach((p,i)=>{const tr=document.createElement('tr');
+tr.innerHTML=`<td><span class="chip" style="background:${col(p.pid)}">P${p.pid}</span></td><td><input type="number" min="0" value="${p.at}"></td><td><input type="number" min="1" value="${p.bt}"></td><td><input type="number" min="1" value="${p.pr}"></td><td><button class="btn">✕</button></td>`;
+const ins=tr.querySelectorAll('input');ins[0].onchange=()=>p.at=Math.max(0,+ins[0].value|0);ins[1].onchange=()=>p.bt=Math.max(1,+ins[1].value|0);ins[2].onchange=()=>p.pr=Math.max(1,+ins[2].value|0);
+tr.querySelector('button').onclick=()=>{procs.splice(i,1);procs.forEach((x,k)=>x.pid=k+1);drawP()};tb.appendChild(tr)})}
+const setP=a=>{procs=a.map((r,i)=>({pid:i+1,at:r[0],bt:r[1],pr:r[2]}));drawP()};
+$('#addp').onclick=()=>{if(procs.length<10){procs.push({pid:procs.length+1,at:0,bt:4,pr:1});drawP()}};
+$('#rndp').onclick=()=>{const n=4+Math.floor(Math.random()*3);setP(Array.from({length:n},()=>[Math.floor(Math.random()*8),1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*5)]))};
+$('#exa').onclick=()=>setP([[0,8,3],[1,4,1],[2,9,4],[3,5,2]]);
+$('#ex9').onclick=()=>{setP([[0,6,1],[0,8,1],[0,7,1],[0,3,1]]);$('#algo').value='sjf';$('#algo').onchange()};
+$('#ex10').onclick=()=>{setP([[0,24,1],[0,3,1],[0,3,1]]);$('#algo').value='rr';$('#q').value=4;$('#algo').onchange()};
+$('#exa').click();
+$('#algo').onchange=()=>{$('#adesc').textContent=DESC[$('#algo').value];$('#qlab').style.display=$('#algo').value=='rr'?'':'none'};$('#algo').onchange();
+
+function simulate(algo,Q){
+ const P=procs.map(p=>({...p,rem:p.bt,fin:null,first:null}));let t=0,done=0,tl=[],cur=null,qleft=0,rq=[],arrived=new Set(),cs=0,last=null;
+ const snap=[];const arrive=()=>{P.filter(p=>p.at<=t&&!arrived.has(p.pid)).sort((a,b)=>a.at-b.at||a.pid-b.pid).forEach(p=>{arrived.add(p.pid);rq.push(p)})};
+ const pre=algo=='srtf'||algo=='prioP';
+ const key=p=>algo=='sjf'||algo=='srtf'?p.rem:algo=='prio'||algo=='prioP'?p.pr:0;
+ let guard=0;
+ while(done<P.length&&guard++<5000){
+  arrive();
+  if(algo!='rr'&&algo!='fcfs'){ if(cur&&pre){const b=rq.reduce((m,p)=>!m||key(p)<key(m)||(key(p)==key(m)&&p.at<m.at)?p:m,null);if(b&&key(b)<key(cur)){rq.push(cur);cur=null}}}
+  if(!cur&&rq.length){
+   if(algo=='fcfs'||algo=='rr'){cur=rq.shift()}
+   else{let b=0;rq.forEach((p,i)=>{const q=rq[b];if(key(p)<key(q)||(key(p)==key(q)&&(p.at<q.at||(p.at==q.at&&p.pid<q.pid))))b=i});cur=rq.splice(b,1)[0]}
+   qleft=Q;if(last!==null&&last!==cur.pid)cs++;
+  }
+  snap.push({t,rq:rq.map(p=>p.pid)});
+  if(!cur){tl.push(0);t++;continue}
+  if(cur.first===null)cur.first=t;last=cur.pid;tl.push(cur.pid);cur.rem--;qleft--;t++;
+  arrive();
+  if(cur.rem==0){cur.fin=t;done++;cur=null}
+  else if(algo=='rr'&&qleft==0){rq.push(cur);cur=null}
+ }
+ const segs=[];tl.forEach((pid,i)=>{const l=segs[segs.length-1];if(l&&l.pid==pid)l.e=i+1;else segs.push({pid,s:i,e:i+1})});
+ const n=P.length,end=tl.length,busy=tl.filter(x=>x).length;
+ const rows=P.map(p=>({pid:p.pid,at:p.at,bt:p.bt,fin:p.fin,tat:p.fin-p.at,wt:p.fin-p.at-p.bt,rt:p.first-p.at}));
+ const avg=k=>rows.reduce((s,r)=>s+r[k],0)/n;
+ return{segs,rows,snap,wt:avg('wt'),tat:avg('tat'),rt:avg('rt'),util:busy/end*100,cs,end};
+}
+let timer=null;
+const fmt=x=>(Math.round(x*100)/100).toString();
+function showRes(r){$('#stats').innerHTML=`<span class="stat">Avg waiting <b>${fmt(r.wt)}</b></span><span class="stat">Avg turnaround <b>${fmt(r.tat)}</b></span><span class="stat">Avg response <b>${fmt(r.rt)}</b></span><span class="stat">CPU utilization <b>${fmt(r.util)}%</b></span><span class="stat">Context switches <b>${r.cs}</b></span>`;
+ $('#rtab tbody').innerHTML=r.rows.map(x=>`<tr><td><span class="chip" style="background:${col(x.pid)}">P${x.pid}</span></td><td>${x.at}</td><td>${x.bt}</td><td>${x.fin}</td><td>${x.tat}</td><td>${x.wt}</td><td>${x.rt}</td></tr>`).join('')}
+function block(s,g){const d=document.createElement('div');d.className='gb'+(s.pid?'':' idle');const w=(s.e-s.s)*30;d.style.width=w+'px';if(s.pid)d.style.background=col(s.pid);
+ d.innerHTML=(s.pid?'P'+s.pid:'idle')+`<i>${s.s}</i>`;g.appendChild(d);return d}
+function runSim(animate){clearInterval(timer);if(!procs.length)return;const algo=$('#algo').value,Q=Math.max(1,+$('#q').value|0);
+ const r=simulate(algo,Q),g=$('#gantt');g.innerHTML='';$('#rq').innerHTML='';
+ const rqShow=t=>{const s=r.snap.find(x=>x.t==t);$('#rq').innerHTML=s&&s.rq.length?s.rq.map(p=>`<span class="chip" style="background:${col(p)}">P${p}</span>`).join(''):'<span class="hint">empty</span>'};
+ const finish=()=>{const e=document.createElement('i');e.className='end';e.textContent=r.end;g.lastChild&&g.lastChild.appendChild(e);showRes(r);$('#rq').innerHTML='<span class="hint">done</span>'};
+ if(!animate){r.segs.forEach(s=>block(s,g));finish();return}
+ $('#stats').innerHTML='<span class="hint">Running…</span>';$('#rtab tbody').innerHTML='';
+ // tick-by-tick: extend segments one unit at a time
+ let t=0,cur=null,curEl=null;const tl=[];r.segs.forEach(s=>{for(let i=s.s;i<s.e;i++)tl[i]=s.pid});
+ timer=setInterval(()=>{if(t>=tl.length){clearInterval(timer);finish();return}
+  const pid=tl[t];rqShow(t);
+  if(curEl&&cur===pid){curEl.dataset.len++;curEl.style.width=curEl.dataset.len*30+'px'}
+  else{curEl=block({pid,s:t,e:t+1},g);curEl.dataset.len=1;cur=pid}
+  t++},1100-$('#spd').value*100)}
+$('#run').onclick=()=>runSim(true);$('#inst').onclick=()=>runSim(false);
+$('#cmp').onclick=()=>{const Q=Math.max(1,+$('#q').value|0);const names={fcfs:'FCFS',sjf:'SJF',srtf:'SRTF',prio:'Priority',prioP:'Priority (preemptive)',rr:'Round Robin (q='+Q+')'};
+ const res=Object.keys(names).map(a=>({a,r:simulate(a,Q)}));const best=Math.min(...res.map(x=>x.r.wt));
+ $('#ctab tbody').innerHTML=res.map(x=>`<tr><td>${names[x.a]}</td><td class="${x.r.wt==best?'best':''}">${fmt(x.r.wt)}</td><td>${fmt(x.r.tat)}</td><td>${fmt(x.r.rt)}</td><td>${fmt(x.r.util)}%</td><td>${x.r.cs}</td></tr>`).join('')};
+
+/* ---------- Process lifecycle ---------- */
+let L;
+function lreset(){L={clk:0,next:1,pr:[],cs:0,run:null,slice:0,last:null};$('#llog').innerHTML='';lnew();lnew();lnew();llog('System started. 3 processes created (state: New).');ldraw()}
+function lnew(){const p={pid:L.next++,st:'new',left:4+Math.floor(Math.random()*6),pc:0,io:0,regs:Math.floor(Math.random()*255)};L.pr.push(p);return p}
+function llog(m){const d=document.createElement('div');d.textContent=`[t=${L.clk}] ${m}`;$('#llog').prepend(d)}
+function ldraw(){const map={new:'#s-new',ready:'#s-ready',run:'#s-run',wait:'#s-wait',term:'#s-term'};
+ Object.entries(map).forEach(([k,sel])=>{const el=$(sel);el.classList.toggle('act',k=='run'&&!!L.run);el.querySelector('.in').innerHTML=L.pr.filter(p=>p.st==k).map(p=>`<span class="chip" style="background:${col(p.pid)}">P${p.pid}</span>`).join('')});
+ $('#lcs').textContent=L.cs;$('#lclk').textContent=L.clk;const r=L.run;
+ $('#pcb').innerHTML=r?`PID: ${r.pid}<br>State: RUNNING<br>PC: 0x${(0x400000+r.pc*4).toString(16)}<br>Registers: R0=${r.regs}<br>Remaining burst: ${r.left}<br>Slice left: ${L.slice}`:'CPU idle'}
+function lstep(){L.clk++;const Q=Math.max(1,+$('#ls-q').value|0);
+ // I/O completion
+ L.pr.filter(p=>p.st=='wait').forEach(p=>{if(--p.io<=0){p.st='ready';llog(`P${p.pid}: I/O finished, Waiting → Ready (interrupt)`)}});
+ // admit one new
+ const n=L.pr.find(p=>p.st=='new');if(n){n.st='ready';llog(`P${n.pid}: admitted, New → Ready`)}
+ // run current
+ if(L.run){const p=L.run;p.left--;p.pc++;p.regs=(p.regs*7+3)%256;L.slice--;
+  if(p.left<=0){p.st='term';L.run=null;llog(`P${p.pid}: finished, Running → Terminated`)}
+  else if(Math.random()<.18){p.st='wait';p.io=2+Math.floor(Math.random()*3);L.run=null;llog(`P${p.pid}: requests I/O, Running → Waiting (${p.io} ticks)`)}
+  else if(L.slice<=0){p.st='ready';L.run=null;llog(`P${p.pid}: time slice expired, Running → Ready`)}}
+ // dispatch
+ if(!L.run){const nx=L.pr.find(p=>p.st=='ready');if(nx){if(L.last&&L.last!==nx.pid){L.cs++;llog(`CONTEXT SWITCH: save PCB of P${L.last}, load PCB of P${nx.pid}`)}
+  nx.st='run';L.run=nx;L.slice=Q;L.last=nx.pid;llog(`P${nx.pid}: dispatched, Ready → Running`);
+  // move to end ordering for fairness
+  L.pr.splice(L.pr.indexOf(nx),1);L.pr.push(nx)}else if(!L.pr.some(p=>p.st!='term'))llog('All processes finished. Add a new one!')}
+ // fairness: ready queue order = array order; rotate preempted to the back
+ L.pr.sort((a,b)=>0);ldraw()}
+// make preempted/woken processes go to back of ready queue
+const _ls=lstep;lstep=function(){const before=L.pr.map(p=>p.st+p.pid);_ls();};
+$('#ls-step').onclick=()=>lstep();$('#ls-new').onclick=()=>{const p=lnew();llog(`P${p.pid} created (New)`);ldraw()};
+$('#ls-reset').onclick=()=>{clearInterval(lauto);lauto=null;$('#ls-auto').textContent='Auto play';lreset()};
+let lauto=null;$('#ls-auto').onclick=()=>{if(lauto){clearInterval(lauto);lauto=null;$('#ls-auto').textContent='Auto play'}else{lauto=setInterval(lstep,700);$('#ls-auto').textContent='Pause'}};
+lreset();
+
+/* ---------- Producer-consumer ---------- */
+let B,pt=null;
+function pcreset(){clearInterval(pt);pt=null;$('#pc-go').textContent='▶ Start';const n=Math.max(2,Math.min(10,+$('#pc-n').value|0));B={n,buf:Array(n).fill(null),in:0,out:0,cnt:0,item:1,tp:0,tc:0,pending:null,turn:0};$('#plog').innerHTML='';pdraw();$('#pa-s').textContent='idle';$('#ca-s').textContent='idle'}
+function plog(m){const d=document.createElement('div');d.textContent=m;$('#plog').prepend(d)}
+function real(){return B.buf.filter(x=>x!==null).length}
+function pdraw(){$('#buf').innerHTML=B.buf.map((x,i)=>`<div class="slot ${x!==null?'full':''}">${x!==null?x:''}<em>${i==B.in?'<span class="p">in▲</span> ':''}${i==B.out?'<span class="c">out▲</span>':''}</em></div>`).join('');
+ $('#cnt').textContent=B.cnt;$('#real').textContent=real();$('#bad').style.display=B.cnt!==real()?'inline-block':'none'}
+function produce(){const race=$('#pc-race').checked;
+ if(real()>=B.n){$('#pa-s').textContent='BLOCKED: buffer full';$('#pa').className='agent blk';plog('Producer waits: buffer is full (sleep)');return}
+ $('#pa').className='agent run';$('#pa-s').textContent='producing item '+B.item;
+ B.buf[B.in]=B.item;plog(`Producer: put item ${B.item} in slot ${B.in}`);B.item++;B.in=(B.in+1)%B.n;
+ if(race&&Math.random()<.5){plog('  ⚠ counter++ interrupted: lost update!')}else B.cnt++;pdraw()}
+function consume(){const race=$('#pc-race').checked;
+ if(real()==0){$('#ca-s').textContent='BLOCKED: buffer empty';$('#ca').className='agent blk';plog('Consumer waits: buffer is empty (sleep)');return}
+ $('#ca').className='agent run';const v=B.buf[B.out];$('#ca-s').textContent='consuming item '+v;B.buf[B.out]=null;plog(`Consumer: took item ${v} from slot ${B.out}`);B.out=(B.out+1)%B.n;
+ if(race&&Math.random()<.5){plog('  ⚠ counter-- interrupted: lost update!');B.cnt=B.cnt}else B.cnt--;pdraw()}
+function ptick(){B.tp++;B.tc++;const pp=11-$('#pc-ps').value,cp=11-$('#pc-cs').value;
+ if(B.tp>=pp){B.tp=0;produce()}if(B.tc>=cp){B.tc=0;consume()}}
+$('#pc-go').onclick=()=>{if(pt){clearInterval(pt);pt=null;$('#pc-go').textContent='▶ Start'}else{pt=setInterval(ptick,300);$('#pc-go').textContent='⏸ Pause'}};
+$('#pc-step').onclick=()=>{produce();consume()};$('#pc-reset').onclick=pcreset;$('#pc-n').onchange=pcreset;pcreset();
+</script></body></html>
