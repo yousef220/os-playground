@@ -41,6 +41,8 @@ td input{width:64px;text-align:center}
 .agent{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:200px}
 .agent.run{border-color:var(--ok)}.agent.blk{border-color:var(--bad)}
 .tag{font-size:12px;padding:2px 8px;border-radius:10px;background:#0c111b}
+.states-wrap{overflow-x:auto}
+@media(max-width:600px){header{padding:12px 14px}nav{margin-left:0;flex-wrap:wrap}main{padding:14px 10px}.states-wrap .states{min-width:940px}.card{padding:12px}}
 </style></head><body>
 <header><h1>OS Playground</h1><span>CPU Scheduling + Process Lifecycle + Producer-Consumer · محاكي تفاعلي لمفاهيم نظم التشغيل</span>
 <nav><button class="on" data-t="sched">1 · CPU Scheduling</button><button data-t="life">2 · Process Lifecycle</button><button data-t="pc">3 · Producer-Consumer</button></nav></header>
@@ -61,7 +63,7 @@ td input{width:64px;text-align:center}
 <div class="card"><h3>Results</h3><div id="stats"></div><table id="rtab" style="margin-top:10px"><thead><tr><th>PID</th><th>Arrival</th><th>Burst</th><th>Finish</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead><tbody></tbody></table></div>
 <div class="card"><h3>Compare all algorithms side by side (مقارنة)</h3><button class="btn pri" id="cmp">Compare</button>
 <table id="ctab" style="margin-top:10px"><thead><tr><th>Algorithm</th><th>Avg waiting</th><th>Avg turnaround</th><th>Avg response</th><th>CPU util.</th><th>Context switches</th></tr></thead><tbody></tbody></table>
-<p class="hint">Green = best (lowest) average waiting time. Notice SJF/SRTF minimize waiting but can starve long jobs; RR gives the best response time.</p></div>
+<p class="hint">Green = best (lowest) average waiting time. Notice SJF/SRTF minimize waiting but can starve long jobs. RR bounds how long a process waits for its first turn (at most about one quantum per process ahead of it), but SJF/SRTF can have an equal or better average response time when short jobs exist (compare the Response column).</p></div>
 </section>
 
 <section id="life">
@@ -69,13 +71,13 @@ td input{width:64px;text-align:center}
 <p class="hint">Press "Next step" to run the system one tick at a time. A process moves New → Ready → Running → Waiting (I/O) → Ready → … → Terminated. Every switch between two processes is a context switch: the OS saves the old PCB and loads the new one.</p>
 <div class="row"><button class="btn pri" id="ls-step">Next step</button><button class="btn" id="ls-auto">Auto play</button><button class="btn" id="ls-new">+ New process</button><button class="btn" id="ls-reset">Reset</button>
 <label>Time slice <input id="ls-q" type="number" min="1" value="3" style="width:60px"></label></div>
-<div class="states" id="states">
+<div class="states-wrap"><div class="states" id="states">
 <div class="st" id="s-new" style="left:10px;top:108px"><b>New</b><div class="in"></div></div>
 <div class="st" id="s-ready" style="left:260px;top:20px"><b>Ready queue</b><div class="in"></div></div>
 <div class="st" id="s-run" style="left:520px;top:108px"><b>Running (CPU)</b><div class="in"></div></div>
 <div class="st" id="s-wait" style="left:260px;top:200px"><b>Waiting (I/O)</b><div class="in"></div></div>
 <div class="st" id="s-term" style="left:780px;top:108px"><b>Terminated</b><div class="in"></div></div>
-</div>
+</div></div>
 <p class="hint">Arrows: New→Ready (admitted) · Ready→Running (dispatch) · Running→Ready (time slice expired / interrupt) · Running→Waiting (I/O or event wait) · Waiting→Ready (I/O done) · Running→Terminated (exit).</p></div>
 <div class="row" style="align-items:stretch"><div class="card" style="flex:1;min-width:260px"><h3>PCB of running process</h3><div class="pcb" id="pcb">CPU idle</div>
 <p class="hint">PCB = Process Control Block: PID, state, program counter, registers, scheduling info, I/O info.</p></div>
@@ -84,7 +86,7 @@ td input{width:64px;text-align:center}
 
 <section id="pc">
 <div class="card"><h3>Producer-Consumer with a bounded buffer</h3>
-<p class="hint">The producer puts items into the shared buffer, the consumer takes them out. If the buffer is full the producer must wait; if it is empty the consumer must wait. The counter shows the number of items. Turn "Unsafe mode" on to see a race condition: both update the counter at the same moment and the value becomes wrong.</p>
+<p class="hint">The producer puts items into the shared buffer, the consumer takes them out. If the buffer is full the producer must wait; if it is empty the consumer must wait. The counter shows the number of items. Turn "Unsafe mode" on to see a race condition: both update the counter at the same moment and the value becomes wrong. Note: JavaScript runs one thing at a time, so this race is simulated. In Unsafe mode each counter update is dropped with 50% probability to imitate what an unprotected counter++ can do with real threads.</p>
 <div class="row"><label>Buffer size <input id="pc-n" type="number" min="2" max="10" value="6" style="width:60px"></label>
 <label>Producer speed <input id="pc-ps" type="range" min="1" max="10" value="6"></label>
 <label>Consumer speed <input id="pc-cs" type="range" min="1" max="10" value="3"></label>
@@ -111,10 +113,10 @@ sjf:'SJF: among the ready processes, run the one with the shortest burst until i
 srtf:'SRTF: preemptive SJF. If a new process arrives with a shorter remaining time than the running one, the CPU switches to it.',
 prio:'Priority (non-preemptive): the ready process with the highest priority (smallest number) runs next until it finishes. Risk: starvation of low-priority processes (solution: aging).',
 prioP:'Priority (preemptive): a newly arrived process with higher priority takes the CPU immediately.',
-rr:'Round Robin: each process gets a fixed time quantum, then goes to the back of the ready queue. Fair and good response time; performance depends on quantum size.'};
+rr:'Round Robin: each process gets a fixed time quantum, then goes to the back of the ready queue. Fair, and no process waits long for its first turn; average waiting and response time depend on the quantum size.'};
 function drawP(){const tb=$('#ptab tbody');tb.innerHTML='';procs.forEach((p,i)=>{const tr=document.createElement('tr');
-tr.innerHTML=`<td><span class="chip" style="background:${col(p.pid)}">P${p.pid}</span></td><td><input type="number" min="0" value="${p.at}"></td><td><input type="number" min="1" value="${p.bt}"></td><td><input type="number" min="1" value="${p.pr}"></td><td><button class="btn">✕</button></td>`;
-const ins=tr.querySelectorAll('input');ins[0].onchange=()=>p.at=Math.max(0,+ins[0].value|0);ins[1].onchange=()=>p.bt=Math.max(1,+ins[1].value|0);ins[2].onchange=()=>p.pr=Math.max(1,+ins[2].value|0);
+tr.innerHTML=`<td><span class="chip" style="background:${col(p.pid)}">P${p.pid}</span></td><td><input type="number" min="0" max="100" value="${p.at}"></td><td><input type="number" min="1" max="100" value="${p.bt}"></td><td><input type="number" min="1" max="100" value="${p.pr}"></td><td><button class="btn">✕</button></td>`;
+const ins=tr.querySelectorAll('input');ins[0].onchange=()=>{p.at=Math.min(100,Math.max(0,+ins[0].value|0));ins[0].value=p.at};ins[1].onchange=()=>{p.bt=Math.min(100,Math.max(1,+ins[1].value|0));ins[1].value=p.bt};ins[2].onchange=()=>{p.pr=Math.min(100,Math.max(1,+ins[2].value|0));ins[2].value=p.pr};
 tr.querySelector('button').onclick=()=>{procs.splice(i,1);procs.forEach((x,k)=>x.pid=k+1);drawP()};tb.appendChild(tr)})}
 const setP=a=>{procs=a.map((r,i)=>({pid:i+1,at:r[0],bt:r[1],pr:r[2]}));drawP()};
 $('#addp').onclick=()=>{if(procs.length<10){procs.push({pid:procs.length+1,at:0,bt:4,pr:1});drawP()}};
@@ -130,8 +132,8 @@ function simulate(algo,Q){
  const snap=[];const arrive=()=>{P.filter(p=>p.at<=t&&!arrived.has(p.pid)).sort((a,b)=>a.at-b.at||a.pid-b.pid).forEach(p=>{arrived.add(p.pid);rq.push(p)})};
  const pre=algo=='srtf'||algo=='prioP';
  const key=p=>algo=='sjf'||algo=='srtf'?p.rem:algo=='prio'||algo=='prioP'?p.pr:0;
- let guard=0;
- while(done<P.length&&guard++<5000){
+ let guard=0;const limit=P.reduce((a,p)=>a+p.bt+p.at,0)+10;
+ while(done<P.length&&guard++<limit){
   arrive();
   if(algo!='rr'&&algo!='fcfs'){ if(cur&&pre){const b=rq.reduce((m,p)=>!m||key(p)<key(m)||(key(p)==key(m)&&p.at<m.at)?p:m,null);if(b&&key(b)<key(cur)){rq.push(cur);cur=null}}}
   if(!cur&&rq.length){
@@ -178,32 +180,27 @@ $('#cmp').onclick=()=>{const Q=Math.max(1,+$('#q').value|0);const names={fcfs:'F
 
 /* ---------- Process lifecycle ---------- */
 let L;
-function lreset(){L={clk:0,next:1,pr:[],cs:0,run:null,slice:0,last:null};$('#llog').innerHTML='';lnew();lnew();lnew();llog('System started. 3 processes created (state: New).');ldraw()}
+function lreset(){L={clk:0,next:1,pr:[],rq:[],cs:0,run:null,slice:0,last:null};$('#llog').innerHTML='';lnew();lnew();lnew();llog('System started. 3 processes created (state: New).');ldraw()}
 function lnew(){const p={pid:L.next++,st:'new',left:4+Math.floor(Math.random()*6),pc:0,io:0,regs:Math.floor(Math.random()*255)};L.pr.push(p);return p}
 function llog(m){const d=document.createElement('div');d.textContent=`[t=${L.clk}] ${m}`;$('#llog').prepend(d)}
 function ldraw(){const map={new:'#s-new',ready:'#s-ready',run:'#s-run',wait:'#s-wait',term:'#s-term'};
- Object.entries(map).forEach(([k,sel])=>{const el=$(sel);el.classList.toggle('act',k=='run'&&!!L.run);el.querySelector('.in').innerHTML=L.pr.filter(p=>p.st==k).map(p=>`<span class="chip" style="background:${col(p.pid)}">P${p.pid}</span>`).join('')});
+ Object.entries(map).forEach(([k,sel])=>{const el=$(sel);el.classList.toggle('act',k=='run'&&!!L.run);el.querySelector('.in').innerHTML=(k=='ready'?L.rq.map(id=>L.pr.find(p=>p.pid==id)):L.pr.filter(p=>p.st==k)).map(p=>`<span class="chip" style="background:${col(p.pid)}">P${p.pid}</span>`).join('')});
  $('#lcs').textContent=L.cs;$('#lclk').textContent=L.clk;const r=L.run;
  $('#pcb').innerHTML=r?`PID: ${r.pid}<br>State: RUNNING<br>PC: 0x${(0x400000+r.pc*4).toString(16)}<br>Registers: R0=${r.regs}<br>Remaining burst: ${r.left}<br>Slice left: ${L.slice}`:'CPU idle'}
 function lstep(){L.clk++;const Q=Math.max(1,+$('#ls-q').value|0);
  // I/O completion
- L.pr.filter(p=>p.st=='wait').forEach(p=>{if(--p.io<=0){p.st='ready';llog(`P${p.pid}: I/O finished, Waiting → Ready (interrupt)`)}});
+ L.pr.filter(p=>p.st=='wait').forEach(p=>{if(--p.io<=0){p.st='ready';L.rq.push(p.pid);llog(`P${p.pid}: I/O finished, Waiting → Ready (interrupt)`)}});
  // admit one new
- const n=L.pr.find(p=>p.st=='new');if(n){n.st='ready';llog(`P${n.pid}: admitted, New → Ready`)}
+ const n=L.pr.find(p=>p.st=='new');if(n){n.st='ready';L.rq.push(n.pid);llog(`P${n.pid}: admitted, New → Ready`)}
  // run current
  if(L.run){const p=L.run;p.left--;p.pc++;p.regs=(p.regs*7+3)%256;L.slice--;
   if(p.left<=0){p.st='term';L.run=null;llog(`P${p.pid}: finished, Running → Terminated`)}
   else if(Math.random()<.18){p.st='wait';p.io=2+Math.floor(Math.random()*3);L.run=null;llog(`P${p.pid}: requests I/O, Running → Waiting (${p.io} ticks)`)}
-  else if(L.slice<=0){p.st='ready';L.run=null;llog(`P${p.pid}: time slice expired, Running → Ready`)}}
+  else if(L.slice<=0){p.st='ready';L.rq.push(p.pid);L.run=null;llog(`P${p.pid}: time slice expired, Running → Ready`)}}
  // dispatch
- if(!L.run){const nx=L.pr.find(p=>p.st=='ready');if(nx){if(L.last&&L.last!==nx.pid){L.cs++;llog(`CONTEXT SWITCH: save PCB of P${L.last}, load PCB of P${nx.pid}`)}
-  nx.st='run';L.run=nx;L.slice=Q;L.last=nx.pid;llog(`P${nx.pid}: dispatched, Ready → Running`);
-  // move to end ordering for fairness
-  L.pr.splice(L.pr.indexOf(nx),1);L.pr.push(nx)}else if(!L.pr.some(p=>p.st!='term'))llog('All processes finished. Add a new one!')}
- // fairness: ready queue order = array order; rotate preempted to the back
- L.pr.sort((a,b)=>0);ldraw()}
-// make preempted/woken processes go to back of ready queue
-const _ls=lstep;lstep=function(){const before=L.pr.map(p=>p.st+p.pid);_ls();};
+ if(!L.run){const nid=L.rq.shift(),nx=nid===undefined?null:L.pr.find(p=>p.pid==nid);if(nx){if(L.last&&L.last!==nx.pid){L.cs++;llog(`CONTEXT SWITCH: save PCB of P${L.last}, load PCB of P${nx.pid}`)}
+  nx.st='run';L.run=nx;L.slice=Q;L.last=nx.pid;llog(`P${nx.pid}: dispatched, Ready → Running`);}else if(!L.pr.some(p=>p.st!='term'))llog('All processes finished. Add a new one!')}
+ ldraw()}
 $('#ls-step').onclick=()=>lstep();$('#ls-new').onclick=()=>{const p=lnew();llog(`P${p.pid} created (New)`);ldraw()};
 $('#ls-reset').onclick=()=>{clearInterval(lauto);lauto=null;$('#ls-auto').textContent='Auto play';lreset()};
 let lauto=null;$('#ls-auto').onclick=()=>{if(lauto){clearInterval(lauto);lauto=null;$('#ls-auto').textContent='Auto play'}else{lauto=setInterval(lstep,700);$('#ls-auto').textContent='Pause'}};
@@ -220,11 +217,11 @@ function produce(){const race=$('#pc-race').checked;
  if(real()>=B.n){$('#pa-s').textContent='BLOCKED: buffer full';$('#pa').className='agent blk';plog('Producer waits: buffer is full (sleep)');return}
  $('#pa').className='agent run';$('#pa-s').textContent='producing item '+B.item;
  B.buf[B.in]=B.item;plog(`Producer: put item ${B.item} in slot ${B.in}`);B.item++;B.in=(B.in+1)%B.n;
- if(race&&Math.random()<.5){plog('  ⚠ counter++ interrupted: lost update!')}else B.cnt++;pdraw()}
+ if(race&&Math.random()<.5){plog('  ⚠ counter++ interrupted: lost update! (simulated)')}else B.cnt++;pdraw()}
 function consume(){const race=$('#pc-race').checked;
  if(real()==0){$('#ca-s').textContent='BLOCKED: buffer empty';$('#ca').className='agent blk';plog('Consumer waits: buffer is empty (sleep)');return}
  $('#ca').className='agent run';const v=B.buf[B.out];$('#ca-s').textContent='consuming item '+v;B.buf[B.out]=null;plog(`Consumer: took item ${v} from slot ${B.out}`);B.out=(B.out+1)%B.n;
- if(race&&Math.random()<.5){plog('  ⚠ counter-- interrupted: lost update!');B.cnt=B.cnt}else B.cnt--;pdraw()}
+ if(race&&Math.random()<.5){plog('  ⚠ counter-- interrupted: lost update! (simulated)');B.cnt=B.cnt}else B.cnt--;pdraw()}
 function ptick(){B.tp++;B.tc++;const pp=11-$('#pc-ps').value,cp=11-$('#pc-cs').value;
  if(B.tp>=pp){B.tp=0;produce()}if(B.tc>=cp){B.tc=0;consume()}}
 $('#pc-go').onclick=()=>{if(pt){clearInterval(pt);pt=null;$('#pc-go').textContent='▶ Start'}else{pt=setInterval(ptick,300);$('#pc-go').textContent='⏸ Pause'}};
