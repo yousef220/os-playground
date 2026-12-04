@@ -1,5 +1,7 @@
 # OS Playground
 
+![OS Playground: CPU scheduling, process lifecycle and Producer-Consumer](docs/hero.jpg)
+
 **An interactive visual simulator for operating system concepts: CPU scheduling, the process lifecycle and the Producer-Consumer problem.**
 
 New Mansoura University · Supervisor: Dr. Rasha Qorban
