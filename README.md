@@ -4,7 +4,7 @@
 
 **An interactive visual simulator for operating system concepts: CPU scheduling, the process lifecycle and the Producer-Consumer problem.**
 
-New Mansoura University · Supervisor: Dr. Rasha Qorban
+New Mansoura University · Supervisor: Dr. Rasha Orban
 
 **Watch the demo video and see everything in one place:** https://yousef220.github.io/os-playground/
 
@@ -95,4 +95,4 @@ The scheduling engine was checked against hand-calculated results. For example, 
 ## Team
 
 Yousef Mohamed Elsayed · Hany Galal Abdelsalam · Mohammad Hassan Al Mowaffi
-Supervisor: Dr. Rasha Qorban · New Mansoura University
+Supervisor: Dr. Rasha Orban · New Mansoura University
