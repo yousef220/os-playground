@@ -13,7 +13,7 @@ New Mansoura University · Supervisor: Dr. Rasha Orban · Teaching Assistant: En
 |---|
 | Yousef Mohamed Elsayed |
 | Hany Galal Abdelsalam |
-| Mohammad Hassan Al Mowaffi |
+| Mohammad Hassan El_Mowaffi |
 
 Operating systems do their work invisibly and over time: which process gets the CPU, how a process moves between states, how two programs share a buffer. Static diagrams only show a single moment. OS Playground lets you enter your own data, press a button and watch it happen, step by step.
 
@@ -94,5 +94,5 @@ The scheduling engine was checked against hand-calculated results. For example, 
 
 ## Team
 
-Yousef Mohamed Elsayed · Hany Galal Abdelsalam · Mohammad Hassan Al Mowaffi
+Yousef Mohamed Elsayed · Hany Galal Abdelsalam · Mohammad Hassan El_Mowaffi
 Supervisor: Dr. Rasha Orban · Teaching Assistant: Eng. Manar Ashraf · New Mansoura University
